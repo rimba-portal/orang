@@ -10,6 +10,9 @@ use Filament\Actions\EditAction;
 use Filament\Tables\Columns;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Rimba\People\Builders\StaffNumberFallbackQuery;
+use Rimba\People\Builders\StaffOldNumberQuery;
+use Rimba\People\Models\Staff;
 
 class StaffTable
 {
@@ -17,9 +20,22 @@ class StaffTable
     {
         return $table
             ->columns([
+                Columns\ImageColumn::make('personAttributes.photo')
+                    ->label('Photo')
+                    ->state(function (Staff $record): ?string {
+                        $number = StaffNumberFallbackQuery::forRecord($record);
+
+                        return $number === null || $number === ''
+                            ? null
+                            : route('staff.pic', ['filename' => $number]);
+                    })
+                    ->circular(),
                 Columns\TextColumn::make('user.name')->searchable()->sortable(),
                 Columns\TextColumn::make('staff_no')->searchable()->sortable()->copyable(),
-                Columns\TextColumn::make('attributes.staff_old_number')->label('Staff Old Number')->searchable(),
+                Columns\TextColumn::make('personAttributes.value')
+                    ->label('Staff Old Number')
+                    ->state(fn (Staff $record): ?string => $record->personAttributes->firstWhere('key', 'staff_old_number')?->value)
+                    ->searchable(query: StaffOldNumberQuery::apply(...)),
                 Columns\TextColumn::make('jobPosition.title')
                     ->label('Job Position')
                     ->searchable(
