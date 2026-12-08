@@ -27,12 +27,7 @@ class StaffForm
                             ->relationship(
                                 name: 'user',
                                 titleAttribute: 'name',
-                                modifyQueryUsing: function (
-                                    Builder $query,
-                                    ?Staff $record,
-                                ): Builder {
-                                    return AvailableUserQuery::make($record);
-                                },
+                                modifyQueryUsing: fn (Builder $query, ?Staff $record): Builder => AvailableUserQuery::make($record),
                             )
                             ->searchable()
                             ->preload(),

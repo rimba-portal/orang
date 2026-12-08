@@ -39,21 +39,14 @@ class StaffTable
                 Columns\TextColumn::make('jobPosition.title')
                     ->label('Job Position')
                     ->searchable(
-                        query: function (
-                            Builder $query,
-                            string $search,
-                        ): Builder {
-                            return $query->orWhereHas(
-                                'jobPosition',
-                                function (Builder $jobPositionQuery) use ($search): Builder {
-                                    return $jobPositionQuery->where(
-                                        'job_positions.title',
-                                        'like',
-                                        "%{$search}%"
-                                    );
-                                }
-                            );
-                        }
+                        query: fn (Builder $query, string $search): Builder => $query->orWhereHas(
+                            'jobPosition',
+                            fn (Builder $jobPositionQuery): Builder => $jobPositionQuery->where(
+                                'job_positions.title',
+                                'like',
+                                "%{$search}%"
+                            )
+                        )
                     )
                     ->sortable(),
                 Columns\TextColumn::make('orgUnit.name')->searchable(),
